@@ -1,0 +1,29 @@
+# Deploy da API (NestJS) no Render. O site (Next.js) vai na Vercel e o banco no Supabase.
+services:
+  - type: web
+    name: sgl-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: WEB_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_ID
+        sync: false

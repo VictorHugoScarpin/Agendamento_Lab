@@ -1,0 +1,17 @@
+# Banco PostgreSQL local para desenvolvimento (em produção usamos o Supabase).
+# Subir: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sgl-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sgl
+    ports:
+      - '5432:5432'
+    volumes:
+      - sgl-dados:/var/lib/postgresql/data
+
+volumes:
+  sgl-dados:
