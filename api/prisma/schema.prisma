@@ -1,0 +1,181 @@
+// SGL — Sistema de Gerenciamento de Laboratórios
+// Banco: Supabase (PostgreSQL). DATABASE_URL usa o pooler; DIRECT_URL é usada pelas migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Perfil {
+  ALUNO
+  COORDENACAO_EAD
+  ALUNO_MEDIO
+  PROFESSOR
+  MONITOR
+  ADMIN
+}
+
+enum TipoLab {
+  INFORMATICA
+  REDES
+}
+
+/// Para onde o aluno olha sentado no computador (o monitor fica desse lado). NORTE = quadro.
+enum Orientacao {
+  NORTE
+  SUL
+  LESTE
+  OESTE
+}
+
+enum StatusComputador {
+  OK
+  MANUTENCAO
+}
+
+enum Nivel {
+  SUPERIOR
+  MEDIO
+}
+
+enum TipoUso {
+  INDIVIDUAL
+  GRUPO
+}
+
+enum StatusReserva {
+  PENDENTE
+  CONFIRMADA
+  REALOCADA
+  CANCELADA
+  RECUSADA
+  CONCLUIDA
+  FALTA
+}
+
+model Usuario {
+  id               String    @id @default(cuid())
+  nome             String
+  email            String    @unique
+  ra               String?   @unique
+  telefone         String?
+  senhaHash        String
+  perfil           Perfil    @default(ALUNO)
+  semPrioridadeAte DateTime?
+  criadoEm         DateTime  @default(now())
+
+  reservas      Reserva[]   @relation("Solicitante")
+  comoProfessor Reserva[]   @relation("Professor")
+  comoMonitor   Reserva[]   @relation("Monitor")
+  checkins      Checkin[]
+  vistorias     Vistoria[]
+  historico     Historico[]
+}
+
+model Laboratorio {
+  id      String  @id @default(cuid())
+  codigo  String  @unique
+  nome    String
+  tipo    TipoLab
+  bloco   String?
+  abre    String // "07:30"
+  fecha   String // "22:30"
+  colunas Int // colunas do mapa de computadores
+  /// Planta da sala: { colunas: "grid-template-columns CSS", linhas: número de fileiras, gapLinhas: px entre fileiras }
+  planta  Json?
+  ativo   Boolean @default(true)
+
+  computadores Computador[]
+  reservas     Reserva[]
+}
+
+model Computador {
+  id            String           @id @default(cuid())
+  laboratorioId String
+  numero        Int
+  fila          Int
+  coluna        Int
+  orientacao    Orientacao       @default(NORTE)
+  bancada       String?
+  status        StatusComputador @default(OK)
+
+  laboratorio Laboratorio @relation(fields: [laboratorioId], references: [id])
+  reservas    Reserva[]
+
+  @@unique([laboratorioId, numero])
+}
+
+model Reserva {
+  id                String        @id @default(cuid())
+  laboratorioId     String
+  solicitanteId     String
+  professorId       String?
+  monitorId         String?
+  computadorId      String?
+  inicio            DateTime
+  fim               DateTime
+  nivel             Nivel
+  tipoUso           TipoUso
+  vagas             Int
+  prioridade        Int
+  observacoes       String?
+  status            StatusReserva
+  termoAceitoEm     DateTime
+  whatsappEnviadoEm DateTime?
+  criadoEm          DateTime      @default(now())
+  atualizadoEm      DateTime      @updatedAt
+
+  laboratorio Laboratorio @relation(fields: [laboratorioId], references: [id])
+  solicitante Usuario     @relation("Solicitante", fields: [solicitanteId], references: [id])
+  professor   Usuario?    @relation("Professor", fields: [professorId], references: [id])
+  monitor     Usuario?    @relation("Monitor", fields: [monitorId], references: [id])
+  computador  Computador? @relation(fields: [computadorId], references: [id])
+  checkin     Checkin?
+  vistoria    Vistoria?
+  historico   Historico[]
+
+  @@index([laboratorioId, inicio])
+  @@index([solicitanteId, inicio])
+}
+
+model Checkin {
+  id           String   @id @default(cuid())
+  reservaId    String   @unique
+  monitorId    String
+  computadores Int[]
+  realizadoEm  DateTime @default(now())
+
+  reserva Reserva @relation(fields: [reservaId], references: [id])
+  monitor Usuario @relation(fields: [monitorId], references: [id])
+}
+
+model Vistoria {
+  id           String   @id @default(cuid())
+  reservaId    String   @unique
+  monitorId    String
+  semProblemas Boolean
+  observacoes  String?
+  realizadaEm  DateTime @default(now())
+
+  reserva Reserva @relation(fields: [reservaId], references: [id])
+  monitor Usuario @relation(fields: [monitorId], references: [id])
+}
+
+model Historico {
+  id        String   @id @default(cuid())
+  reservaId String
+  usuarioId String?
+  acao      String
+  detalhe   String?
+  criadoEm  DateTime @default(now())
+
+  reserva Reserva  @relation(fields: [reservaId], references: [id])
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([reservaId])
+}
