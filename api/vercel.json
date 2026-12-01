@@ -7,7 +7,7 @@
   "regions": ["gru1"],
   "functions": {
     "api/index.js": {
-      "includeFiles": "dist/**",
+      "includeFiles": "{dist/**,node_modules/swagger-ui-dist/**}",
       "maxDuration": 30
     }
   },

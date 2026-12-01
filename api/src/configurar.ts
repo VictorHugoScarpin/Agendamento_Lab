@@ -8,5 +8,6 @@ export function configurar(app: INestApplication) {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   const swagger = new DocumentBuilder().setTitle('SGL API').setVersion('1.0').addBearerAuth().build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swagger));
+  // Na Vercel, os arquivos visuais do Swagger (pasta swagger-ui-dist) vão junto com a função — ver includeFiles no vercel.json.
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swagger), { customSiteTitle: 'SGL API — documentação' });
 }
