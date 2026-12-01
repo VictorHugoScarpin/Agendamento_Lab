@@ -64,7 +64,7 @@ export default function LoginPage() {
             </Link>
           </p>
           <p className="small dim" style={{ margin: 0 }}>
-            Professores e monitores recebem acesso da coordenação ({INSTITUICAO.contatoCoordenacao}).
+            Professores e técnicos recebem acesso da coordenação ({INSTITUICAO.contatoCoordenacao}).
           </p>
         </form>
       </section>

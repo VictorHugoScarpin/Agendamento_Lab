@@ -23,24 +23,18 @@ const GESTAO: typeof ITENS = [
   { href: '/coordenacao', rotulo: 'Coordenação', icone: 'painel', perfis: ['ADMIN'] },
 ];
 
-/** Marca da instituição: logo oficial em branco, ou a sigla enquanto o arquivo não existir. */
+/** Marca da instituição: logo oficial dentro do quadradinho branco (ou a sigla, se o arquivo não existir) + nome do sistema. */
 export function Marca({ grande }: { grande?: boolean }) {
   const temLogo = useImagemExiste(INSTITUICAO.logo);
-  if (temLogo) {
-    return (
-      <div className="marca">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={INSTITUICAO.logo} alt={INSTITUICAO.nome} className="logo" style={{ height: grande ? 76 : 62 }} />
-        <span>Laboratórios de Informática e de Redes</span>
-      </div>
-    );
-  }
   return (
-    <div className="brand-mark">
-      <div className="selo">{INSTITUICAO.sigla}</div>
+    <div className={`brand-mark ${grande ? 'grande' : ''}`}>
+      <div className="selo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {temLogo ? <img src={INSTITUICAO.logo} alt={INSTITUICAO.nome} /> : INSTITUICAO.sigla}
+      </div>
       <div>
         <b>Laboratórios</b>
-        <span>{INSTITUICAO.nome}</span>
+        <span>Informática e Redes · {INSTITUICAO.sigla}</span>
       </div>
     </div>
   );
