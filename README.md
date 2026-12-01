@@ -1,7 +1,7 @@
 # SGL — Sistema de Gerenciamento de Laboratórios
 
 Agendamento dos laboratórios de **Informática** e de **Redes** da FAP: consulta de ocupação em tempo real,
-reserva por computador, aprovação por monitor, prioridade para alunos EAD, check-in, vistoria e relatórios para a coordenação.
+reserva por computador num mapa igual à sala, aprovação pelo técnico responsável (distribuído automaticamente), prioridade para as provas do EAD, check-in, vistoria e relatórios para a coordenação.
 
 ## Acesse
 
@@ -14,7 +14,7 @@ Cada push na branch `main` publica o site e a API automaticamente na Vercel.
 
 | Integrante | Papel | Responsável por |
 |---|---|---|
-| Adrian | Infraestrutura | Docker, CI, deploy (Vercel/Render/Supabase), notificações |
+| Adrian | Infraestrutura | Docker, CI, deploy (Vercel/Supabase), notificações |
 | Denne | Scrum Master | Processo, documentação das sprints, padrões de contribuição |
 | Kayky | Front-end | Telas e componentes em Next.js |
 | Renan | Back-end | API NestJS: autenticação, reservas, regras e tarefas automáticas |
