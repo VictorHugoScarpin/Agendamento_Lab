@@ -3,6 +3,13 @@
 Agendamento dos laboratórios de **Informática** e de **Redes** da FAP: consulta de ocupação em tempo real,
 reserva por computador, aprovação por monitor, prioridade para alunos EAD, check-in, vistoria e relatórios para a coordenação.
 
+## Acesse
+
+- **Sistema:** https://agendamento-lab-kappa.vercel.app
+- **API (documentação):** https://agendamento-lab-api.vercel.app/docs
+
+Cada push na branch `main` publica o site e a API automaticamente na Vercel.
+
 ## Equipe
 
 | Integrante | Papel | Responsável por |
@@ -19,7 +26,7 @@ reserva por computador, aprovação por monitor, prioridade para alunos EAD, che
 - **Site:** Next.js 15 (React 19, TypeScript)
 - **API:** NestJS 11 (TypeScript), JWT, Swagger em `/docs`
 - **Banco:** PostgreSQL no Supabase, via Prisma ORM
-- **Deploy:** Vercel (site), Render (API), Supabase (banco)
+- **Deploy:** Vercel (site e API), Supabase (banco)
 
 ## Estrutura
 
