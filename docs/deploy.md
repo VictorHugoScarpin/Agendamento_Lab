@@ -3,45 +3,46 @@
 | Parte | Onde | Pasta |
 |---|---|---|
 | Banco de dados | Supabase (PostgreSQL) | `api/prisma` |
-| API (NestJS) | Render (plano gratuito) | `api/` |
-| Site (Next.js) | Vercel | `web/` |
+| API (NestJS) | Vercel (projeto `sgl-api`, função serverless) | `api/` |
+| Site (Next.js) | Vercel (projeto `sgl-web`) | `web/` |
 
 ## 1. Banco no Supabase
 
-1. Crie um projeto em supabase.com (região São Paulo).
-2. Em **Project Settings → Database → Connection string**, copie:
-   - **Transaction pooler** (porta 6543) → `DATABASE_URL`, adicionando `?pgbouncer=true` no final;
-   - **Session pooler** (porta 5432) → `DIRECT_URL`.
-3. Na sua máquina, dentro de `api/`, crie o `.env` a partir do `.env.example` e rode:
+1. Crie um projeto em supabase.com (região South America — São Paulo).
+2. Botão **Connect** → aba **ORMs** → **Prisma**: copie `DATABASE_URL` (porta 6543, com `?pgbouncer=true`) e `DIRECT_URL` (porta 5432).
+3. Em `api/`, crie o `.env` a partir do `.env.example`, cole as duas linhas e rode:
 
 ```bash
 npm install
-npx prisma migrate deploy   # cria as tabelas
-npm run db:seed             # laboratórios, computadores e usuários de teste
+npm run db:publicar   # cria as tabelas, os laboratórios, os computadores e as contas de demonstração
 ```
 
-## 2. API no Render
+## 2. API na Vercel
 
-1. New → **Blueprint** → escolha o repositório (o Render lê o `render.yaml`).
-2. Preencha as variáveis pedidas: `DATABASE_URL`, `DIRECT_URL` e `WEB_URL` (endereço do site na Vercel, ex.: `https://sgl-fap.vercel.app`).
-3. Depois do deploy, teste `https://SUA-API.onrender.com/` → deve responder `{"ok":true}`. A documentação fica em `/docs`.
+1. Vercel → **Add New → Project** → importe o repositório.
+2. **Root Directory:** `api`. Framework: *Other* (o `api/vercel.json` já configura tudo).
+3. Variáveis de ambiente:
+   - `DATABASE_URL`, `DIRECT_URL` (do Supabase)
+   - `JWT_SECRET` (texto longo e aleatório)
+   - `CRON_SECRET` (outro texto aleatório — a Vercel usa para chamar `/jobs/cron` uma vez por dia)
+   - `WEB_URL` (endereço do site, ex.: `https://sgl-web.vercel.app`)
+4. Deploy. Teste `https://SUA-API.vercel.app/` → `{"ok":true}`. Documentação em `/docs`.
 
-> No plano gratuito a API "dorme" sem uso. Para as tarefas automáticas (faltas e WhatsApp) rodarem mesmo assim,
-> cadastre no cron-job.org uma chamada a cada 5 minutos:
-> `POST https://SUA-API.onrender.com/jobs/executar` com o cabeçalho `x-cron-secret: <CRON_SECRET>`.
+As migrations rodam sozinhas a cada deploy (`prisma migrate deploy` no build).
+
+> No plano gratuito o cron da Vercel roda 1 vez por dia. Para as faltas e os avisos de WhatsApp rodarem a cada 5 minutos,
+> cadastre no cron-job.org: `POST https://SUA-API.vercel.app/jobs/executar` com o cabeçalho `x-cron-secret: <CRON_SECRET>`.
 
 ## 3. Site na Vercel
 
-1. Add New → Project → importe o repositório.
-2. **Root Directory:** `web`. Framework: Next.js (detecta sozinho).
-3. Variável de ambiente: `NEXT_PUBLIC_API_URL = https://SUA-API.onrender.com`.
-4. Deploy. Depois volte ao Render e confira se o `WEB_URL` tem o endereço final da Vercel.
+1. **Add New → Project** → o mesmo repositório.
+2. **Root Directory:** `web`. Framework: Next.js.
+3. Variável: `NEXT_PUBLIC_API_URL = https://SUA-API.vercel.app`.
+4. Deploy. Depois confira se o `WEB_URL` da API tem o endereço final do site (e faça *Redeploy* da API se mudou).
 
-## 4. Opcionais
+## Alternativa: API no Render
 
-- **E-mail:** crie uma chave no Resend e preencha `RESEND_API_KEY` e `EMAIL_REMETENTE`.
-- **WhatsApp:** API Cloud da Meta → `WHATSAPP_TOKEN` e `WHATSAPP_PHONE_ID`. O monitor precisa ter o WhatsApp cadastrado.
-- **Cloudflare:** se usarem domínio próprio, aponte o DNS para a Vercel e ative o proxy/HTTPS.
+O `render.yaml` na raiz continua funcionando, caso prefiram um servidor sempre ligado.
 
 ## Rodando tudo localmente
 

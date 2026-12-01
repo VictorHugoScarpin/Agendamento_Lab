@@ -2,7 +2,9 @@
 // Banco: Supabase (PostgreSQL). DATABASE_URL usa o pooler; DIRECT_URL é usada pelas migrations.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // "native" = sua máquina; "rhel-openssl-3.0.x" = servidores da Vercel
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

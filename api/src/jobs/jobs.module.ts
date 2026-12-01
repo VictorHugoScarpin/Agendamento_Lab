@@ -1,4 +1,4 @@
-import { Controller, Headers, HttpCode, Module, Post, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Headers, HttpCode, Module, Post, UnauthorizedException } from '@nestjs/common';
 import { Public } from '../common/decorators';
 import { JobsService } from './jobs.service';
 
@@ -15,6 +15,14 @@ export class JobsController {
   @HttpCode(200)
   executar(@Headers('x-cron-secret') segredo?: string) {
     if (!process.env.CRON_SECRET || segredo !== process.env.CRON_SECRET) throw new UnauthorizedException();
+    return this.jobs.executarTudo();
+  }
+
+  /** Chamado pelo Cron da Vercel (vercel.json), que envia "Authorization: Bearer <CRON_SECRET>". */
+  @Public()
+  @Get('cron')
+  cron(@Headers('authorization') autorizacao?: string) {
+    if (!process.env.CRON_SECRET || autorizacao !== `Bearer ${process.env.CRON_SECRET}`) throw new UnauthorizedException();
     return this.jobs.executarTudo();
   }
 }
